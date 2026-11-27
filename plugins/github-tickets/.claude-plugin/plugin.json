@@ -1,7 +1,7 @@
 {
   "name": "github-tickets",
-  "description": "Handles the GitHub tickets of a repository with the native issue statuses: reviews the tickets In review, then handles in one batch every ticket in Todo, with numbered questions, signed comments and commits that reference their ticket.",
-  "version": "0.1.0",
+  "description": "Handles the GitHub tickets of a repository with the native issue statuses: handles the tickets in Todo (In progress, fix, checks, commits, signed comment, In review), with settings per project written by questions and answers.",
+  "version": "0.2.0",
   "author": {
     "name": "Sébastien Faut"
   },

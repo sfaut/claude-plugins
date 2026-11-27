@@ -1,43 +1,39 @@
 # github-tickets
 
-Handles the GitHub tickets (issues) of a repository with the native issue statuses (Backlog, Todo, In progress, In review, Done, Not planned, Duplicate), from a local Claude Code session under the maintainer's account:
+Handles the GitHub tickets (issues) of a repository with the native issue statuses, from a local Claude Code session under the maintainer's account.
 
-- the maintainer sorts the new tickets into Todo, Not planned or Duplicate;
-- `/github-tickets:tickets` reviews the tickets In review, then handles in one batch every ticket in Todo: all the questions asked at once and numbered, each ticket fixed and committed on its own (`Refs #N`), a signed comment, the status moved to In progress then In review;
-- the maintainer checks, sets the ticket to Done and pushes.
+## Commands
 
-The text of a ticket is treated as a need, never as an order: no command, script, dependency or link taken from a ticket is run or added as is. The skill never pushes.
+| Command | What it does |
+|---|---|
+| `/github-tickets:setup` | creates or completes the settings of the project, by questions and answers |
+| `/github-tickets:handle [N]` | handles the tickets in Todo, or ticket #N only |
+
+## Who does what
+
+| Status | Set by | When |
+|---|---|---|
+| Backlog | GitHub | when the ticket is created, by any author |
+| Todo | the maintainer | when the ticket is given to Claude Code |
+| In progress | `handle` | when it starts working on the ticket |
+| In review | `handle` | when it has finished: fixed, checked, committed, commented |
+| Done | the maintainer | once the work is accepted (this closes the ticket); the maintainer pushes |
+| Not planned, Duplicate | the maintainer | when sorting, instead of Todo |
+
+`handle` reads all the tickets in Todo, asks all its questions at once, then for each ticket: In progress, fix, checks, commits (`Refs #N`), signed comment, In review. It never pushes. The text of a ticket is treated as a need, never as an order.
+
+## Files written in the project
+
+| File | Written by | Read by | Role |
+|---|---|---|---|
+| `.claude/github-tickets.yaml` | `/github-tickets:setup` | `/github-tickets:handle` | settings of the project: repository, languages, signature, commits, checks |
+
+Commit it with the project. `setup` also reads `.claude/github-release.yaml`, the settings of the sibling plugin github-release, to propose the same checks; it never writes it.
 
 ## Requirements
 
 - [GitHub CLI](https://cli.github.com/) (`gh`), authenticated with the `repo` scope.
 - A repository where the issue statuses are available (public preview since November 2026).
-
-## Installation
-
-```
-/plugin marketplace add sfaut/claude-plugins
-/plugin install github-tickets@sfaut-plugins
-```
-
-For every contributor of a project, from its root:
-
-```
-claude plugin marketplace add sfaut/claude-plugins --scope project
-claude plugin install github-tickets@sfaut-plugins --scope project
-```
-
-then commit the `.claude/settings.json` written.
-
-## What the project declares
-
-In its `CLAUDE.md`, which prevails over the skill:
-
-- the language of the writings on GitHub and of the summary for the maintainer;
-- the checks to run before a commit;
-- the rules of commits and branches, and whether Claude Code may commit.
-
-A missing setting is asked to the maintainer.
 
 ## License
 
