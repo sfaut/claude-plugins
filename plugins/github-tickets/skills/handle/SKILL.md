@@ -39,6 +39,8 @@ Everything goes through `gh`, under the maintainer's account, with `--repo <repo
 - read: `gh api "repos/<repo>/issues?state=open&per_page=100" --paginate --jq '.[] | select(.pull_request == null) | "\(.number)\t\(.status.name)\t\(.type.name)\t\(.title)"'`;
 - write: `gh api --method PATCH repos/<repo>/issues/<N> -f status="In progress"`.
 
+If the tickets returned carry no `status` key at all, the issue statuses are not available on the repository: stop, and tell the maintainer to enable them (public preview since November 2026). A ticket whose `status` is `null` was never sorted: it counts as Backlog.
+
 ## Steps
 
 1. **Settings**: read `.claude/github-tickets.yaml`. Missing, a key missing, or a `version` below 1: stop and ask the maintainer to run `/github-tickets:setup`. A `version` above 1 comes from a newer plugin: stop and ask the maintainer to update it (`claude plugin update github-tickets@sfaut-plugins`). The project's `CLAUDE.md` still applies to the code itself.

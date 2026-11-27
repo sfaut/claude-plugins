@@ -41,6 +41,8 @@ Everything goes through `gh`, under the maintainer's account, with `--repo <repo
 
 - read: `gh api "repos/<repo>/issues?state=all&per_page=100" --paginate --jq '.[] | select(.pull_request == null) | "\(.number)\t\(.status.name)\t\(.type.name)\t\(.title)"'`.
 
+If the tickets returned carry no `status` key at all, the issue statuses are not available on the repository: the changelog cites only the tickets found through the `Refs #N` of the commits, sorted by their type (or their labels when they have none), and the submission of step 5 says so, suggesting to enable the statuses (public preview since November 2026). A ticket whose `status` is `null` was never sorted: it counts as Backlog.
+
 `publish` is the only exception to a "read-only Git" rule of the project or the user, and only for: the commit of the dependencies, the preparation commit, the push of the main branch and of the tag, the creation of the release, and the deletion of the merged branches approved at step 5. Never a forced push, never a rewrite of history.
 
 ## Steps
