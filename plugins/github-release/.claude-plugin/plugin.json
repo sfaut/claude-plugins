@@ -1,7 +1,7 @@
 {
   "name": "github-release",
   "description": "Publishes a version on GitHub: dependencies updated and checked, changelog approved by the maintainer, tag, release, and its CI followed until the executables are attached.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "author": {
     "name": "Sébastien Faut",
     "url": "https://github.com/sfaut"
