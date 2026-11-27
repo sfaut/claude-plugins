@@ -18,16 +18,26 @@ Commit them with the project.
 
 ## Installation
 
+Adding the marketplace installs nothing: it lists the plugins, each installed on its own. For example, `github-tickets` alone:
+
 ```
 /plugin marketplace add sfaut/claude-plugins
-/plugin install <plugin>@sfaut-plugins
+/plugin install github-tickets@sfaut-plugins
 ```
 
-For every contributor of a project, from its root, then commit the `.claude/settings.json` written:
+`/plugin` without argument also opens the marketplace, to pick the plugins to install. Each plugin works alone: without the other, its `setup` proposes the defaults it detects in the project.
+
+| Scope | Command | Effect |
+|---|---|---|
+| user (default) | `/plugin install github-tickets@sfaut-plugins` | for yourself, in all your projects |
+| project | `claude plugin install github-tickets@sfaut-plugins --scope project` | written in `.claude/settings.json`, committed for every contributor |
+| local | `claude plugin install github-tickets@sfaut-plugins --scope local` | for yourself, in this project only, nothing committed |
+
+For the project scope, run from the root of the project, then commit the `.claude/settings.json` written:
 
 ```
 claude plugin marketplace add sfaut/claude-plugins --scope project
-claude plugin install <plugin>@sfaut-plugins --scope project
+claude plugin install github-tickets@sfaut-plugins --scope project
 ```
 
 ## License
