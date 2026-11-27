@@ -11,6 +11,8 @@ Publishes a version on GitHub from a local Claude Code session: dependencies upd
 
 `publish` only starts on this command: Claude never runs it by itself.
 
+Run again after an interruption, `publish` finds the step reached (commits, tag, release) and, once the maintainer confirms it, resumes from there.
+
 ## Who does what
 
 | Step | Who | Action |

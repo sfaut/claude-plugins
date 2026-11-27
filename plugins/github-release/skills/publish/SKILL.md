@@ -45,6 +45,20 @@ If the tickets returned carry no `status` key at all, the issue statuses are not
 
 `publish` is the only exception to a "read-only Git" rule of the project or the user, and only for: the commit of the dependencies, the preparation commit, the push of the main branch and of the tag, the creation of the release, and the deletion of the merged branches approved at step 5. Never a forced push, never a rewrite of history.
 
+## Resumption
+
+An interrupted run leaves traces; before step 2, look for them, from the most advanced:
+
+| Trace found | Step reached | Resume at |
+|---|---|---|
+| release vX.Y.Z on GitHub (`gh release view vX.Y.Z`) | 8 done | step 9 (CI), then 10 |
+| tag vX.Y.Z on `origin` (`git ls-remote --tags origin vX.Y.Z`), no release | tag pushed | end of step 8: create the release |
+| `origin/<branch>` holds "Prepare version X.Y.Z", no tag | 7 done | step 8 |
+| local "Prepare version X.Y.Z", not pushed | 6 done | step 7 |
+| local "Update the dependencies" after the last tag, no preparation | 3 done | step 4 |
+
+The tag check of step 2 (higher than the last one) does not apply to the tag of the version being resumed. Tell the maintainer the step reached and where the run resumes, and wait for the answer before going on. A trace that does not fit this table (tag on another commit, release without tag) is reported, never repaired alone.
+
 ## Steps
 
 1. **Settings**: read `.claude/github-release.yaml`. Missing, a key missing, or a `version` below 1: stop and ask the maintainer to run `/github-release:setup`. A `version` above 1 comes from a newer plugin: stop and ask the maintainer to update it (`claude plugin update github-release@sfaut-plugins`). Below, `<branch>` is `branch`.
