@@ -21,7 +21,7 @@ Run again after an interruption, `publish` finds the step reached (commits, tag,
 | 1 | the maintainer | gives the tag |
 | 2 | `publish` | checks the tag, the working tree and the main branch against GitHub |
 | 3 | `publish` | updates the dependencies, runs every check, keeps the held-back dependencies, the known advisories and the workarounds up to date, commits "Update the dependencies" |
-| 4 | `publish` | writes the changelog: sections by icon, tickets cited with their link and sorted by type |
+| 4 | `publish` | writes the changelog: an introduction led by the most important change, sections by icon, tickets cited with their link and sorted by type |
 | 5 | `publish` → the maintainer | submits the changelog, the commits, the held-back dependencies, the advisories, the workarounds and the branches to delete; nothing is pushed without approval |
 | 6 | `publish` | commits "Prepare version X.Y.Z": changelog, version raised in the manifests and lock files |
 | 7–8 | `publish` | pushes the branch, then the annotated tag, creates the release |
