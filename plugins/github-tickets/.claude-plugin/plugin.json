@@ -1,7 +1,7 @@
 {
   "name": "github-tickets",
   "description": "Handles the GitHub tickets in Todo with the native issue statuses: In progress, fix, checks, commits, signed comment, then In review for the maintainer.",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "author": {
     "name": "Sébastien Faut",
     "url": "https://github.com/sfaut"

@@ -2,6 +2,28 @@
 
 Versions of each plugin, newest first. A plugin is tagged `<plugin>--vX.Y.Z` (for example `github-tickets--v0.2.0`).
 
+## github-release v0.3.0 (2026-11-27)
+
+### 🚀 Launch
+
+We are proud to announce github-release v0.3.0, with a dry run that shows what a publication would do without changing anything. An interrupted publication now resumes at the step it reached, and the introduction of each changelog is a paragraph led by the most important change of the version.
+
+### ✨ New features
+
+- `/github-release:publish vX.Y.Z --dry-run` shows the checks, the dependency updates available, the advisories and the draft changelog, without changing any file, commit, tag or release.
+- An interrupted publication is resumed at the step it reached (dependency commit, preparation, push, tag, release), once the maintainer confirms it.
+- The 🚀 Launch section is prose led by the most important kind of change: new features first, then breaking changes, security, fixes.
+- The settings are described by a JSON Schema, checked by `setup` and `publish`, and pointed to by the file for the editors.
+
+### 🐞 Bug fixes
+
+- The first version, without a previous tag, and a missing changelog file are handled; pre-release tags are stated as not handled.
+- A repository without issue statuses no longer gives silent empty statuses: the changelog cites the tickets of the commits only, and says so.
+
+### 📝 Documentation
+
+- A troubleshooting section in the README.
+
 ## github-release v0.2.0 (2026-11-27)
 
 ### 🚀 Launch
@@ -36,6 +58,25 @@ We are proud to announce github-release v0.1.0: the publication of a version on 
 
 - `/github-release:setup` writes `.claude/github-release.yaml`: repository, dependencies by ecosystem, version bump, checks, documentation sections, executables expected from the CI.
 - `/github-release:publish vX.Y.Z` checks the tag and the branch, updates the dependencies, runs the checks, writes the changelog, submits it to the maintainer, then commits the preparation, pushes, tags, releases and follows the CI.
+
+## github-tickets v0.4.0 (2026-11-27)
+
+### 🚀 Launch
+
+We are proud to announce github-tickets v0.4.0: the tickets left In progress by an interrupted run are resumed where they stopped, and the settings are described by a JSON Schema.
+
+### ✨ New features
+
+- `/github-tickets:handle` also lists the tickets In progress, asks which ones to resume, and goes on from what the interrupted run left (branch, commits, changes, comment).
+- The settings are described by a JSON Schema, checked by `setup` and `handle`, and pointed to by the file for the editors.
+
+### 🐞 Bug fixes
+
+- A repository without issue statuses stops `handle` with an explanation, instead of empty statuses; a ticket with a null status counts as Backlog.
+
+### 📝 Documentation
+
+- A troubleshooting section in the README.
 
 ## github-tickets v0.3.0 (2026-11-27)
 
