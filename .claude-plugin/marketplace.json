@@ -1,0 +1,14 @@
+{
+  "name": "sfaut-plugins",
+  "owner": {
+    "name": "Sébastien Faut"
+  },
+  "description": "Claude Code plugins of Sébastien Faut.",
+  "plugins": [
+    {
+      "name": "github-tickets",
+      "source": "./",
+      "description": "Handles the GitHub tickets of a repository with the native issue statuses (Todo, In progress, In review, Done)."
+    }
+  ]
+}
