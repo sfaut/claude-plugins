@@ -46,6 +46,20 @@ Its format is described by the JSON Schema [`schemas/github-release.schema.json`
 - [GitHub CLI](https://cli.github.com/) (`gh`), authenticated with the `repo` scope, and the `workflow` scope too if a release commits changes to `.github/workflows/`.
 - A CI workflow triggered by the published release, which attaches the executables to it.
 
+## Troubleshooting
+
+| Symptom | Cause and fix |
+|---|---|
+| `/github-release:publish` is not offered | The plugin is installed but not loaded yet: `/reload-plugins`, or restart Claude Code. |
+| `gh` not found | On Windows, `gh` is sometimes missing from the `PATH` of the session: the skills then call `C:\Program Files\GitHub CLI\gh.exe`. Elsewhere, install the [GitHub CLI](https://cli.github.com/). |
+| `gh` not authenticated | `gh auth status`, then `gh auth login` with the `repo` scope. |
+| "settings missing" or "key missing" | Run `/github-release:setup`: it only asks for what is missing. |
+| "settings newer than the plugin" | The settings were written by a newer version: `claude plugin update github-release@sfaut-plugins`. |
+| "settings invalid" | The error names the key: fix it by hand, or remove it and run `/github-release:setup`. |
+| "statuses not available" | The issue statuses (public preview) are not enabled on the repository: the changelog then cites only the tickets of the commits. |
+| A run was interrupted | Run the same command again: `publish` finds the step reached and resumes from there once confirmed. |
+| The release has no executables | The CI of the release failed: its cause is reported. Fix it, then run the workflow again on the tag; the release and the tag are only deleted with the maintainer's agreement. |
+
 ## License
 
 MIT, see the `LICENSE` of the repository.

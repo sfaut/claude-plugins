@@ -41,6 +41,18 @@ Its format is described by the JSON Schema [`schemas/github-tickets.schema.json`
 - [GitHub CLI](https://cli.github.com/) (`gh`), authenticated with the `repo` scope.
 - A repository where the issue statuses are available (public preview since November 2026).
 
+## Troubleshooting
+
+| Symptom | Cause and fix |
+|---|---|
+| `/github-tickets:handle` is not offered | The plugin is installed but not loaded yet: `/reload-plugins`, or restart Claude Code. |
+| `gh` not found | On Windows, `gh` is sometimes missing from the `PATH` of the session: the skills then call `C:\Program Files\GitHub CLI\gh.exe`. Elsewhere, install the [GitHub CLI](https://cli.github.com/). |
+| `gh` not authenticated | `gh auth status`, then `gh auth login` with the `repo` scope. |
+| "settings missing" or "key missing" | Run `/github-tickets:setup`: it only asks for what is missing. |
+| "settings newer than the plugin" | The settings were written by a newer version: `claude plugin update github-tickets@sfaut-plugins`. |
+| "settings invalid" | The error names the key: fix it by hand, or remove it and run `/github-tickets:setup`. |
+| "statuses not available" | The issue statuses (public preview) are not enabled on the repository: enable them in its settings. |
+
 ## License
 
 MIT, see the `LICENSE` of the repository.
