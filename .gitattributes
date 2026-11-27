@@ -1,0 +1,5 @@
+# LF line endings everywhere, whatever the core.autocrlf setting of the machine.
+* text=auto eol=lf
+
+# Icons of the plugins.
+*.png binary
