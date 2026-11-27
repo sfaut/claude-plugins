@@ -9,6 +9,11 @@
       "name": "github-tickets",
       "source": "./plugins/github-tickets",
       "description": "Handles the GitHub tickets of a repository with the native issue statuses (Todo, In progress, In review, Done)."
+    },
+    {
+      "name": "github-release",
+      "source": "./plugins/github-release",
+      "description": "Publishes a version of a project on GitHub: dependencies, checks, changelog approved by the maintainer, tag, release and its CI."
     }
   ]
 }

@@ -1,0 +1,56 @@
+---
+name: publish
+description: Publishes a version of the current project on GitHub - checks the tag and the branch, updates the dependencies, runs the checks, writes the changelog, submits it to the maintainer, then after approval commits the preparation, pushes the branch and the tag, creates the release and follows its CI until the executables are attached. Use it when the maintainer gives a version tag to publish.
+argument-hint: "vX.Y.Z"
+---
+
+# Publish a version
+
+Publishes the version given as argument (`vX.Y.Z`), from the local main branch: what is already on GitHub, the local commits, and the update of the dependencies made here. Nothing is pushed before everything is checked with the updated dependencies and the maintainer has approved.
+
+## Files
+
+| File | Written by | Role |
+|---|---|---|
+| `.claude/github-release.yaml` | `/github-release:setup` | settings read by this skill; never written by it |
+| changelog (`changelog.file`) | this skill | the approved entry added at the top |
+| manifests and lock files | this skill | dependencies updated, version raised (`version_bump`) |
+| documentation sections (`docs`) | this skill | held-back dependencies, known advisories and workarounds kept up to date |
+| release notes | this skill | temporary file outside the project, the changelog entry without its heading |
+
+## Git and GitHub
+
+This skill is the only exception to a "read-only Git" rule of the project or the user, and only for: the commit of the dependencies, the preparation commit, the push of the main branch and of the tag, the creation of the release with `gh`, and the deletion of the merged branches approved at step 5. Never a forced push, never a rewrite of history.
+
+## Who does what
+
+| Step | Who | Action |
+|---|---|---|
+| 1 | maintainer | gives the tag |
+| 2–4 | this skill | checks, dependencies, changelog |
+| 5 | this skill → maintainer | submits everything; waits for the approval |
+| 6–10 | this skill | preparation commit, push, tag, release, CI, branches |
+
+## Steps
+
+1. **Settings**: read `.claude/github-release.yaml`. Missing, or a key missing: stop and ask the maintainer to run `/github-release:setup`. Below, `<branch>` is `branch`, `<repo>` is `repository`.
+2. **Checks before starting**: the tag has the `vX.Y.Z` format and is higher than the last one (`git tag --list --sort=-version:refname`); the working tree is clean. After `git fetch`, `<branch>` is identical to `origin/<branch>` or ahead of it, never behind nor diverged: otherwise stop and report it. Note the commit of `origin/<branch>` and the local commits not pushed: they go into the release.
+3. **Dependencies**, for each entry of `dependencies`, from its `cwd`:
+   - note the versions available (`outdated`), raise the constraints of the `manifests` to the latest versions, major versions included, then update the lock files (`update`). A `pinned` dependency stays pinned while its `reason` holds.
+   - start the `services`, then run all the `checks`; only exit code 0 passes (redirect the output to a log, read the exit code and the whole summary, never a filtered excerpt).
+   - a failing check is fixed by adapting the code to the new version; if the fix is not simple, the dependency goes back to its previous version, is documented in `docs.held_back` (version kept, version tried, cause, date) and reported at step 5. A held-back dependency is only tried again if a version newer than the one tried is out, or its cause is gone; its entry follows (new try noted, or entry removed once up to date).
+   - run the `audit` commands and compare their advisories with `docs.advisories`: a new advisory, a patched version now out, or a change of exposure is reported at step 5; a known advisory that is gone has its entry removed.
+   - check each workaround of `docs.workarounds` against the updated version of its dependency (for a bug, the reproduction of its draft in `docs.upstream_drafts`): a workaround no longer needed is removed from the code with its entry and its draft, under all the checks; one still needed is kept.
+   - commit on its own: "Update the dependencies". Do not push.
+4. **Changelog**, from `git log --oneline <previous tag>..<branch>`, for the users of the project, in `changelog.language`:
+   - several commits can fit in one line; commits without visible effect are summarised or left out.
+   - every change coming from a ticket cites it with its link, `[#12](https://github.com/<repo>/issues/12)` (a bare `#12` is not a link in a file). Tickets are found through the `Refs #N` of the commits, then compared with `gh issue list --repo <repo> --state all`: the changelog tries to cite every ticket handled since the previous tag (status Done, or In review); a ticket whose change is not in the history is reported at step 5.
+   - the type of a ticket gives its section: Bug → 🐞 Bug fixes, Feature → ✨ New features, Task → ⚙️ Internal improvements or 📝 Documentation.
+   - every change of a direct dependency since the previous tag (added, removed, replaced, other version) goes under ⚙️ Internal improvements, with its old and new versions; a replacement gives its reason.
+   - one section per icon, in this order, empty sections left out except the first: 🚀 Launch (always; "We are proud to announce <project> vX.Y.Z…" and the main changes in a few lines), ✨ New features, 💥 Breaking changes, 🗑️ Removed features, 🐞 Bug fixes, 🔒 Security, ⚙️ Internal improvements, 📝 Documentation.
+5. **Submission** to the maintainer, who approves or asks for changes: the changelog; the commit of `origin/<branch>` noted at step 2; the local commits that leave with the version; the dependencies held back (with their reason); the news of the advisories; the workarounds removed or kept; the branches merged into `<branch>`, local and remote (`git branch --all --merged origin/<branch>`), to delete at step 10. Nothing is pushed without approval.
+6. **Preparation commit** "Prepare version X.Y.Z": the approved entry at the top of `changelog.file`, above the previous ones, under a `## vX.Y.Z (YYYY-MM-DD)` heading, its sections as `###` headings; the version raised to X.Y.Z by each entry of `version_bump` if it is not already; `[skip ci]` in the body of the message if `ci.skip_push` (GitHub then starts no CI for the push, the release runs it on the same commit).
+7. **Push**: after `git fetch`, `origin/<branch>` must still be the commit submitted at step 5 (another commit would be missing from the changelog): otherwise stop. Push `<branch>` in one go (`git push origin <branch>`), without forcing.
+8. **Tag and release**: `git tag --annotate vX.Y.Z --message "<project> vX.Y.Z" origin/<branch>`, `git push origin vX.Y.Z`, then `gh release create vX.Y.Z --repo <repo> --verify-tag --title vX.Y.Z --notes-file <notes>`, the notes being the changelog entry without its heading.
+9. **CI**: follow the run of the release (`gh run watch`) until every file of `ci.artifacts` is attached (`gh release view vX.Y.Z --json assets`). On failure, the release stays without its files: report it with the cause. The release and the tag are only deleted with the maintainer's agreement.
+10. **Branches**: once the release is published, delete the branches approved at step 5, local (`git branch --delete <branch>`) and remote (`git push origin --delete <branch>`). A branch not merged is kept.

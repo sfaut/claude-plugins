@@ -1,0 +1,11 @@
+{
+  "name": "github-release",
+  "description": "Publishes a version of a project on GitHub: dependencies updated and checked, changelog written and approved by the maintainer, preparation commit, tag, release and its CI followed until the executables are attached, with settings per project written by questions and answers.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Sébastien Faut"
+  },
+  "repository": "https://github.com/sfaut/claude-plugins",
+  "license": "MIT",
+  "keywords": ["github", "release", "changelog", "dependencies", "versioning"]
+}
