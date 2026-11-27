@@ -1,10 +1,12 @@
 {
   "name": "github-release",
-  "description": "Publishes a version of a project on GitHub: dependencies updated and checked, changelog written and approved by the maintainer, preparation commit, tag, release and its CI followed until the executables are attached, with settings per project written by questions and answers.",
+  "description": "Publishes a version on GitHub: dependencies updated and checked, changelog approved by the maintainer, tag, release, and its CI followed until the executables are attached.",
   "version": "0.1.0",
   "author": {
-    "name": "Sébastien Faut"
+    "name": "Sébastien Faut",
+    "url": "https://github.com/sfaut"
   },
+  "homepage": "https://github.com/sfaut/claude-plugins/tree/master/plugins/github-release",
   "repository": "https://github.com/sfaut/claude-plugins",
   "license": "MIT",
   "keywords": ["github", "release", "changelog", "dependencies", "versioning"]

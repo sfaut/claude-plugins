@@ -1,6 +1,6 @@
 # github-tickets
 
-Handles the GitHub tickets (issues) of a repository with the native issue statuses, from a local Claude Code session under the maintainer's account.
+Handles the GitHub tickets in Todo with the native issue statuses, from a local Claude Code session under the maintainer's account: In progress, fix, checks, commits, signed comment, then In review for the maintainer.
 
 ## Commands
 
@@ -8,6 +8,8 @@ Handles the GitHub tickets (issues) of a repository with the native issue status
 |---|---|
 | `/github-tickets:setup` | creates or completes the settings of the project, by questions and answers |
 | `/github-tickets:handle [N]` | handles the tickets in Todo, or ticket #N only |
+
+`handle` only starts on this command: Claude never runs it by itself.
 
 ## Who does what
 
@@ -28,7 +30,7 @@ Handles the GitHub tickets (issues) of a repository with the native issue status
 |---|---|---|---|
 | `.claude/github-tickets.yaml` | `/github-tickets:setup` | `/github-tickets:handle` | settings of the project: repository, languages, signature, commits, checks |
 
-Commit it with the project. `setup` also reads `.claude/github-release.yaml`, the settings of the sibling plugin github-release, to propose the same checks; it never writes it.
+Commit it with the project. `setup` also reads `.claude/github-release.yaml`, the settings of the sibling plugin github-release, to propose the same languages and checks; it never writes it.
 
 ## Requirements
 

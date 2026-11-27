@@ -1,6 +1,6 @@
 # github-release
 
-Publishes a version of a project on GitHub from a local Claude Code session: dependencies updated and checked, changelog written by Claude Code and approved by the maintainer, then preparation commit, tag, release, and its CI followed until the executables are attached.
+Publishes a version on GitHub from a local Claude Code session: dependencies updated and checked, changelog approved by the maintainer, tag, release, and its CI followed until the executables are attached.
 
 ## Commands
 
@@ -8,6 +8,8 @@ Publishes a version of a project on GitHub from a local Claude Code session: dep
 |---|---|
 | `/github-release:setup` | creates or completes the settings of the project, by questions and answers |
 | `/github-release:publish vX.Y.Z` | publishes version X.Y.Z |
+
+`publish` only starts on this command: Claude never runs it by itself.
 
 ## Who does what
 
@@ -27,14 +29,14 @@ Publishes a version of a project on GitHub from a local Claude Code session: dep
 
 | File | Written by | Read by | Role |
 |---|---|---|---|
-| `.claude/github-release.yaml` | `/github-release:setup` | `/github-release:publish` | settings of the project: ecosystems, version bump, checks, documentation sections, executables expected |
+| `.claude/github-release.yaml` | `/github-release:setup` | `/github-release:publish` | settings of the project: repository, languages, ecosystems, version bump, checks, documentation sections, executables expected |
 | the changelog, the manifests and lock files, the documentation sections | `/github-release:publish` | the users, the project | content of the version |
 
-Commit `.claude/github-release.yaml` with the project. `setup` also reads `.claude/github-tickets.yaml`, the settings of the sibling plugin github-tickets, to propose the same checks; it never writes it.
+Commit `.claude/github-release.yaml` with the project. `setup` also reads `.claude/github-tickets.yaml`, the settings of the sibling plugin github-tickets, to propose the same languages and checks; it never writes it.
 
 ## Requirements
 
-- [GitHub CLI](https://cli.github.com/) (`gh`), authenticated with the `repo` and `workflow` scopes.
+- [GitHub CLI](https://cli.github.com/) (`gh`), authenticated with the `repo` scope, and the `workflow` scope too if a release commits changes to `.github/workflows/`.
 - A CI workflow triggered by the published release, which attaches the executables to it.
 
 ## License

@@ -1,6 +1,6 @@
 ---
 name: setup
-description: Creates or completes the settings of the github-release plugin for the current project (.claude/github-release.yaml) - stack, dependencies, version bump, checks, documentation sections, executables expected from the CI - by detecting them, then asking the maintainer numbered closed questions. Use it before the first /github-release:publish, or when publish reports a missing setting.
+description: Creates or completes the settings of the github-release plugin for the current project (.claude/github-release.yaml) - repository, languages, dependencies, version bump, checks, documentation sections, executables expected from the CI - by detecting them, then asking the maintainer numbered closed questions. Use it before the first /github-release:publish, or when publish reports a missing setting.
 ---
 
 # Set up github-release
@@ -11,16 +11,17 @@ Writes the settings that `/github-release:publish` reads, by questions and answe
 
 | File | Written by | Role |
 |---|---|---|
-| `.claude/github-release.yaml` | this skill | settings of the project for `/github-release:publish`; committed with the project |
+| `.claude/github-release.yaml` | `setup` | settings of the project for `/github-release:publish`; committed with the project |
 
-This skill writes no other file. It reads, without changing them: `.claude/github-tickets.yaml` (settings of the sibling plugin github-tickets, if present), the project's `CLAUDE.md`, its manifests, `compose.yaml`, the workflows of `.github/workflows/` and the last release (`gh release view`).
+`setup` writes no other file. It reads, without changing them: `.claude/github-tickets.yaml` (settings of the sibling plugin github-tickets, if present), the project's `CLAUDE.md`, its manifests, `compose.yaml`, the workflows of `.github/workflows/` and the last release (`gh release view`).
 
 ## Steps
 
-1. **Existing file**: if `.claude/github-release.yaml` exists, read it and only ask for the missing keys. Never change a key already set unless the maintainer asks.
+1. **Existing file**: if `.claude/github-release.yaml` exists, read it. A `version` above 1 comes from a newer plugin: stop and ask the maintainer to update it (`claude plugin update github-release@sfaut-plugins`). Otherwise only ask for the missing keys, then write `version: 1`. Never change a key already set unless the maintainer asks.
 2. **Detection**, to propose defaults:
    - repository and main branch: `gh repo view --json nameWithOwner,defaultBranchRef`; project name: the repository name, capitalised, or the one the `README.md` uses;
-   - changelog: an existing `CHANGELOG.md` (root or `docs/`) and the language of its entries; else the language of the project's `CLAUDE.md`;
+   - languages: the language of the entries of an existing changelog for `changelog`; those stated by the project's `CLAUDE.md`, else `languages` of `.claude/github-tickets.yaml`, for `summary`;
+   - changelog: an existing `CHANGELOG.md` (root or `docs/`);
    - ecosystems: `Cargo.toml` (cargo), `package.json` (npm, in each folder holding one), `composer.json` (composer), `pyproject.toml`…, with their usual commands (`cargo update --verbose` / `cargo update`, `npm outdated` / `npm install` / `npm audit`, `composer outdated` / `composer update` / `composer audit`); dependencies pinned to an exact version (`=0.64.0`, `"1.2.3"`), with the reason given by a comment or the documentation;
    - version bump: the files carrying the version of the project (`[workspace.package]` or `[package]` of `Cargo.toml`, `package.json`, `composer.json` has none), with the lock files that follow, and any separate workspace that uses the project by path (for example `examples/*/Cargo.toml`, each with its own `Cargo.lock`);
    - services: `compose.yaml` or `docker-compose.yaml` → `docker compose up --detach --wait`;
@@ -40,12 +41,14 @@ version: 1                          # version of this format
 project: Name                       # name in the changelog announcement and the tag message
 repository: owner/name              # GitHub repository of the releases
 branch: master                      # main branch, the one released
+languages:
+  changelog: en                     # language of the changelog and the release notes
+  summary: en                       # language of the submission and the reports for the maintainer
 changelog:
   file: CHANGELOG.md                # newest version first
-  language: en                      # language of the changelog and the release notes
 dependencies:                       # one entry per ecosystem and folder
   - ecosystem: cargo
-    cwd: .                          # folder to run the commands from
+    cwd: .                          # folder to run the commands from, the root of the project by default
     outdated: cargo update --verbose
     update: cargo update
     audit: ""                       # empty: no audit for this ecosystem
@@ -58,10 +61,10 @@ version_bump:                       # how the version of the project is raised
   - file: Cargo.toml                # file edited by hand, then its lock updated
     key: workspace.package.version
     then: cargo update --workspace
-  - each: "examples/*/Cargo.toml"      # separate workspaces using the project by path
+  - each: "examples/*/Cargo.toml"   # separate workspaces using the project by path
     run: "cargo update --workspace --manifest-path {path}"
 services: docker compose up --detach --wait   # empty: none
-checks:                             # all must exit with code 0 before anything is pushed
+checks:                             # all run before anything is pushed; only exit code 0 passes
   - cargo fmt
   - run: npm run build
     cwd: web
@@ -72,6 +75,8 @@ docs:                               # "file#section", empty to skip
   upstream_drafts: docs/upstream    # ticket drafts reproducing the bugs worked around
 ci:
   skip_push: true                   # "[skip ci]" in the preparation commit: only the release runs the CI
-  artifacts:                        # files the CI must attach to the release; {tag} is vX.Y.Z
-    - "name-{tag}-linux-x86_64"
+  artifacts:                        # files the CI must attach to the release
+    - "app-{tag}-linux-x86_64"
 ```
+
+`{version}`, `{tag}` and `{path}` are replaced when used: the version (X.Y.Z), the tag (vX.Y.Z), the path matched by `each`.
