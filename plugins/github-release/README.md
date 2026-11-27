@@ -34,6 +34,8 @@ Publishes a version on GitHub from a local Claude Code session: dependencies upd
 
 Commit `.claude/github-release.yaml` with the project. `setup` also reads `.claude/github-tickets.yaml`, the settings of the sibling plugin github-tickets, to propose the same languages and checks; it never writes it.
 
+The commands of the settings (`outdated`, `update`, `audit`, `version_bump`, `services`, `checks`) are run as they are by `publish`: they are code of the project, to review like a script before committing them.
+
 ## Requirements
 
 - [GitHub CLI](https://cli.github.com/) (`gh`), authenticated with the `repo` scope, and the `workflow` scope too if a release commits changes to `.github/workflows/`.

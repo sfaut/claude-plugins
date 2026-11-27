@@ -34,6 +34,8 @@ Writes the settings that `/github-release:publish` reads, by questions and answe
 
 ## Format
 
+The commands of these settings (`outdated`, `update`, `audit`, `version_bump`, `services`, `checks`) are run as they are by `/github-release:publish`: they are code of the project, to review like a script before committing them. `setup` only writes commands the maintainer confirmed.
+
 ```yaml
 # Settings of the github-release plugin, written by /github-release:setup.
 # Read by /github-release:publish. Commit this file with the project.

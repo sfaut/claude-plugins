@@ -32,6 +32,8 @@ Handles the GitHub tickets in Todo with the native issue statuses, from a local 
 
 Commit it with the project. `setup` also reads `.claude/github-release.yaml`, the settings of the sibling plugin github-release, to propose the same languages and checks; it never writes it.
 
+The commands of the settings (`checks`) are run as they are by `handle`: they are code of the project, to review like a script before committing them.
+
 ## Requirements
 
 - [GitHub CLI](https://cli.github.com/) (`gh`), authenticated with the `repo` scope.

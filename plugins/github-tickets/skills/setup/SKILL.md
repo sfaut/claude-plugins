@@ -30,6 +30,8 @@ Writes the settings that `/github-tickets:handle` reads, by questions and answer
 
 ## Format
 
+The commands of these settings (`checks`) are run as they are by `/github-tickets:handle`: they are code of the project, to review like a script before committing them. `setup` only writes commands the maintainer confirmed.
+
 ```yaml
 # Settings of the github-tickets plugin, written by /github-tickets:setup.
 # Read by /github-tickets:handle. Commit this file with the project.
