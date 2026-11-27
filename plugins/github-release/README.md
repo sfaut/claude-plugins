@@ -8,6 +8,7 @@ Publishes a version on GitHub from a local Claude Code session: dependencies upd
 |---|---|
 | `/github-release:setup` | creates or completes the settings of the project, by questions and answers |
 | `/github-release:publish vX.Y.Z` | publishes version X.Y.Z |
+| `/github-release:publish vX.Y.Z --dry-run` | shows what the publication would do (checks, dependencies available, advisories, draft changelog), without changing anything |
 
 `publish` only starts on this command: Claude never runs it by itself.
 

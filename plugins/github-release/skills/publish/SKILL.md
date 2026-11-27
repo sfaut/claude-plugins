@@ -1,13 +1,13 @@
 ---
 name: publish
 description: Publishes a version of the current project on GitHub - checks the tag and the branch, updates the dependencies, runs the checks, writes the changelog, submits it to the maintainer, then after approval commits the preparation, pushes the branch and the tag, creates the release and follows its CI until the executables are attached. Use it when the maintainer gives a version tag to publish.
-argument-hint: "vX.Y.Z"
+argument-hint: "vX.Y.Z [--dry-run]"
 disable-model-invocation: true
 ---
 
 # Publish a version
 
-Publishes the version given as argument (`vX.Y.Z`), from the local main branch: what is already on GitHub, the local commits, and the update of the dependencies made here. Nothing is pushed before everything is checked with the updated dependencies and the maintainer has approved.
+Publishes the version given as argument (`vX.Y.Z`), or only shows what it would do with `--dry-run`, from the local main branch: what is already on GitHub, the local commits, and the update of the dependencies made here. Nothing is pushed before everything is checked with the updated dependencies and the maintainer has approved.
 
 ## Files
 
@@ -44,6 +44,17 @@ Everything goes through `gh`, under the maintainer's account, with `--repo <repo
 If the tickets returned carry no `status` key at all, the issue statuses are not available on the repository: the changelog cites only the tickets found through the `Refs #N` of the commits, sorted by their type (or their labels when they have none), and the submission of step 5 says so, suggesting to enable the statuses (public preview since November 2026). A ticket whose `status` is `null` was never sorted: it counts as Backlog.
 
 `publish` is the only exception to a "read-only Git" rule of the project or the user, and only for: the commit of the dependencies, the preparation commit, the push of the main branch and of the tag, the creation of the release, and the deletion of the merged branches approved at step 5. Never a forced push, never a rewrite of history.
+
+## Dry run
+
+With `--dry-run`, `publish` changes nothing, neither in the project nor on GitHub, and stops after step 5:
+
+- step 2 as is (it only reads);
+- step 3 reduced to reading: versions available (`outdated`), advisories (`audit`) compared with `docs.advisories`, workarounds and held-back dependencies listed; no constraint raised, no lock file updated, no service started, no check run, no commit;
+- step 4: the changelog drafted from the history and the tickets, shown in the conversation, not written;
+- step 5: the submission shown as a report, the dependency updates being those that would be tried.
+
+At the end, `git status` shows the working tree as it was before. The resumption below does not apply to a dry run.
 
 ## Resumption
 
