@@ -2,6 +2,7 @@
 name: publish
 description: Publishes a version of the current project on GitHub - checks the tag and the branch, updates the dependencies, runs the checks, writes the changelog, submits it to the maintainer, then after approval commits the preparation, pushes the branch and the tag, creates the release and follows its CI until the executables are attached. Use it when the maintainer gives a version tag to publish.
 argument-hint: "vX.Y.Z"
+disable-model-invocation: true
 ---
 
 # Publish a version

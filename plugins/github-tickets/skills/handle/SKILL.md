@@ -2,6 +2,7 @@
 name: handle
 description: Handles the GitHub tickets in Todo of the current repository (or the single ticket given by its number) - moves each one to In progress, fixes, checks and commits it, comments on it, then moves it to In review for the maintainer. Use it when the maintainer asks to handle the tickets.
 argument-hint: "[ticket number]"
+disable-model-invocation: true
 ---
 
 # Handle the tickets
