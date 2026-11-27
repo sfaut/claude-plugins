@@ -7,7 +7,7 @@
   "plugins": [
     {
       "name": "github-tickets",
-      "source": "./",
+      "source": "./plugins/github-tickets",
       "description": "Handles the GitHub tickets of a repository with the native issue statuses (Todo, In progress, In review, Done)."
     }
   ]
