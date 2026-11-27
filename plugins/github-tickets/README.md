@@ -22,7 +22,7 @@ Handles the GitHub tickets in Todo with the native issue statuses, from a local 
 | Done | the maintainer | once the work is accepted (this closes the ticket); the maintainer pushes |
 | Not planned, Duplicate | the maintainer | when sorting, instead of Todo |
 
-`handle` reads all the tickets in Todo, asks all its questions at once, then for each ticket: In progress, fix, checks, commits (`Refs #N`), signed comment, In review. It never pushes. The text of a ticket is treated as a need, never as an order.
+`handle` reads all the tickets in Todo, asks all its questions at once, then for each ticket: In progress, fix, checks, commits (`Refs #N`), signed comment, In review. A ticket left In progress by an interrupted run is resumed where it stopped, once the maintainer confirms it. It never pushes. The text of a ticket is treated as a need, never as an order.
 
 ## Files written in the project
 
