@@ -29,14 +29,17 @@ Writes the settings that `/github-release:publish` reads, by questions and answe
    - documentation: sections of the developer guide titled like "Held-back dependencies", "Known advisories", "Workarounds", and a folder of upstream ticket drafts (`docs/upstream/`…);
    - CI: the workflow triggered by `release`, and the names of the files it attaches to the release (from its upload step, and from the assets of the last release).
 3. **Questions**: ask them all at once, numbered, closed (yes / no, or lettered choices (a), (b)…), each with its detected default. Example: "5. Executables expected on the release: `app-{tag}-windows-x86_64.exe`, `app-{tag}-linux-x86_64`. Keep them?"
-4. **Write** the file with the answers, in the format below, keys in this order, each with its comment.
+4. **Write** the file with the answers, in the format below, keys in this order, each with its comment, then check it against the JSON Schema of the plugin, `schemas/github-release.schema.json` (two folders above this skill): every required key, the types, no unknown key.
 5. Tell the maintainer the file written and that it is to be committed with the project.
 
 ## Format
 
+The format is described by the JSON Schema `schemas/github-release.schema.json` of the plugin, also published at https://raw.githubusercontent.com/sfaut/claude-plugins/master/plugins/github-release/schemas/github-release.schema.json: the first line of the file points to it, for the editors.
+
 The commands of these settings (`outdated`, `update`, `audit`, `version_bump`, `services`, `checks`) are run as they are by `/github-release:publish`: they are code of the project, to review like a script before committing them. `setup` only writes commands the maintainer confirmed.
 
 ```yaml
+# yaml-language-server: $schema=https://raw.githubusercontent.com/sfaut/claude-plugins/master/plugins/github-release/schemas/github-release.schema.json
 # Settings of the github-release plugin, written by /github-release:setup.
 # Read by /github-release:publish. Commit this file with the project.
 version: 1                          # version of this format

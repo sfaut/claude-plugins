@@ -25,14 +25,17 @@ Writes the settings that `/github-tickets:handle` reads, by questions and answer
    - checks: the `checks` of `.claude/github-release.yaml` when present (without the services and the build, which are for a release), else those the project's `CLAUDE.md` asks before a commit, else the usual commands of the stack (`cargo fmt`, `cargo clippy --all-targets`, `cargo test`, `npm run lint`, `npm run test`, `composer test`…);
    - commits and branches: the rules of the project's `CLAUDE.md`.
 3. **Questions**: ask them all at once, numbered, closed (yes / no, or lettered choices (a), (b)…), each with its detected default. Example: "3. Checks before each commit: `cargo fmt`, `cargo clippy --all-targets`, `cargo test`. Keep them?"
-4. **Write** the file with the answers, in the format below, keys in this order, each with its comment.
+4. **Write** the file with the answers, in the format below, keys in this order, each with its comment, then check it against the JSON Schema of the plugin, `schemas/github-tickets.schema.json` (two folders above this skill): every required key, the types, no unknown key.
 5. Tell the maintainer the file written and that it is to be committed with the project.
 
 ## Format
 
+The format is described by the JSON Schema `schemas/github-tickets.schema.json` of the plugin, also published at https://raw.githubusercontent.com/sfaut/claude-plugins/master/plugins/github-tickets/schemas/github-tickets.schema.json: the first line of the file points to it, for the editors.
+
 The commands of these settings (`checks`) are run as they are by `/github-tickets:handle`: they are code of the project, to review like a script before committing them. `setup` only writes commands the maintainer confirmed.
 
 ```yaml
+# yaml-language-server: $schema=https://raw.githubusercontent.com/sfaut/claude-plugins/master/plugins/github-tickets/schemas/github-tickets.schema.json
 # Settings of the github-tickets plugin, written by /github-tickets:setup.
 # Read by /github-tickets:handle. Commit this file with the project.
 version: 1                          # version of this format

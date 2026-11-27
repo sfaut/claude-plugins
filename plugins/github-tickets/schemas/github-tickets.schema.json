@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/sfaut/claude-plugins/master/plugins/github-tickets/schemas/github-tickets.schema.json",
+  "title": "Settings of the github-tickets plugin",
+  "description": "Settings of a project for /github-tickets:handle, written by /github-tickets:setup in .claude/github-tickets.yaml.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "repository", "languages", "signature", "commits", "checks"],
+  "properties": {
+    "version": {
+      "description": "Version of this format.",
+      "const": 1
+    },
+    "repository": {
+      "description": "GitHub repository of the tickets, owner/name.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"
+    },
+    "languages": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["github", "summary"],
+      "properties": {
+        "github": { "$ref": "#/$defs/language", "description": "Language of the comments posted on the tickets." },
+        "summary": { "$ref": "#/$defs/language", "description": "Language of the questions and the summary for the maintainer." }
+      }
+    },
+    "signature": {
+      "description": "Last line of each comment; {model} and {owner} are replaced when used.",
+      "type": "string",
+      "minLength": 1
+    },
+    "commits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["allowed", "branch", "reference"],
+      "properties": {
+        "allowed": { "description": "false: the changes stay in the working tree.", "type": "boolean" },
+        "branch": { "description": "true: one local branch per ticket, merged with --no-ff.", "type": "boolean" },
+        "reference": {
+          "description": "Line added to the body of each commit message; {number} is the number of the ticket.",
+          "type": "string",
+          "pattern": "\\{number\\}"
+        }
+      }
+    },
+    "checks": {
+      "description": "Commands run before each commit; only exit code 0 passes.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/command" }
+    }
+  },
+  "$defs": {
+    "language": {
+      "description": "Language code, such as en or fr.",
+      "type": "string",
+      "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]+)*$"
+    },
+    "command": {
+      "description": "A command, run from the root of the project, or from cwd.",
+      "oneOf": [
+        { "type": "string", "minLength": 1 },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["run"],
+          "properties": {
+            "run": { "type": "string", "minLength": 1 },
+            "cwd": { "description": "Folder to run the command from, relative to the root of the project.", "type": "string", "minLength": 1 }
+          }
+        }
+      ]
+    }
+  }
+}

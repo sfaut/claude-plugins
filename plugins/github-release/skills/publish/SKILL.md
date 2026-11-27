@@ -72,7 +72,7 @@ The tag check of step 2 (higher than the last one) does not apply to the tag of 
 
 ## Steps
 
-1. **Settings**: read `.claude/github-release.yaml`. Missing, a key missing, or a `version` below 1: stop and ask the maintainer to run `/github-release:setup`. A `version` above 1 comes from a newer plugin: stop and ask the maintainer to update it (`claude plugin update github-release@sfaut-plugins`). Below, `<branch>` is `branch`.
+1. **Settings**: read `.claude/github-release.yaml` and check it against the JSON Schema of the plugin, `schemas/github-release.schema.json` (two folders above this skill). Missing, a key missing, or a `version` below 1: stop and ask the maintainer to run `/github-release:setup`. Another error (type, unknown key): stop and show it. A `version` above 1 comes from a newer plugin: stop and ask the maintainer to update it (`claude plugin update github-release@sfaut-plugins`). Below, `<branch>` is `branch`.
 2. **Checks before starting**: the tag has the `vX.Y.Z` format (pre-releases such as `-rc.1` are not handled) and is higher than the last one (`git tag --list --sort=-version:refname`; no tag yet: this is the first version); the working tree is clean. After `git fetch`, `<branch>` is identical to `origin/<branch>` or ahead of it, never behind nor diverged: otherwise stop and report it. Note the commit of `origin/<branch>` and the local commits not pushed: they go into the release.
 3. **Dependencies**, for each entry of `dependencies`, from its `cwd`:
    - note the versions available (`outdated`), raise the constraints of the `manifests` to the latest versions, major versions included, then update the lock files (`update`). A `pinned` dependency stays pinned while its `reason` holds.

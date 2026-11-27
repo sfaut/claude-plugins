@@ -39,6 +39,8 @@ Commit `.claude/github-release.yaml` with the project. `setup` also reads `.clau
 
 The commands of the settings (`outdated`, `update`, `audit`, `version_bump`, `services`, `checks`) are run as they are by `publish`: they are code of the project, to review like a script before committing them.
 
+Its format is described by the JSON Schema [`schemas/github-release.schema.json`](schemas/github-release.schema.json), which the file points to on its first line, for the editors.
+
 ## Requirements
 
 - [GitHub CLI](https://cli.github.com/) (`gh`), authenticated with the `repo` scope, and the `workflow` scope too if a release commits changes to `.github/workflows/`.

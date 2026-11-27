@@ -1,0 +1,177 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/sfaut/claude-plugins/master/plugins/github-release/schemas/github-release.schema.json",
+  "title": "Settings of the github-release plugin",
+  "description": "Settings of a project for /github-release:publish, written by /github-release:setup in .claude/github-release.yaml.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "project", "repository", "branch", "languages", "changelog", "dependencies", "version_bump", "services", "checks", "docs", "ci"],
+  "properties": {
+    "version": {
+      "description": "Version of this format.",
+      "const": 1
+    },
+    "project": {
+      "description": "Name in the changelog introduction and the tag message.",
+      "type": "string",
+      "minLength": 1
+    },
+    "repository": {
+      "description": "GitHub repository of the releases, owner/name.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"
+    },
+    "branch": {
+      "description": "Main branch, the one released.",
+      "type": "string",
+      "minLength": 1
+    },
+    "languages": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["changelog", "summary"],
+      "properties": {
+        "changelog": { "$ref": "#/$defs/language", "description": "Language of the changelog and the release notes." },
+        "summary": { "$ref": "#/$defs/language", "description": "Language of the submission and the reports for the maintainer." }
+      }
+    },
+    "changelog": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["file"],
+      "properties": {
+        "file": { "description": "Changelog file, newest version first.", "type": "string", "minLength": 1 }
+      }
+    },
+    "dependencies": {
+      "description": "One entry per ecosystem and folder.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["ecosystem", "outdated", "update", "manifests"],
+        "properties": {
+          "ecosystem": { "description": "cargo, npm, composer...", "type": "string", "minLength": 1 },
+          "cwd": { "description": "Folder to run the commands from, the root of the project by default.", "type": "string", "minLength": 1 },
+          "outdated": { "description": "Command that lists the versions available.", "type": "string", "minLength": 1 },
+          "update": { "description": "Command that updates the lock files.", "type": "string", "minLength": 1 },
+          "audit": { "description": "Command that lists the security advisories; empty: none.", "type": "string" },
+          "manifests": {
+            "description": "Manifests whose constraints are raised, glob patterns allowed.",
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 },
+            "minItems": 1
+          },
+          "pinned": {
+            "description": "Exact versions kept while their reason holds.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["name", "reason"],
+              "properties": {
+                "name": { "type": "string", "minLength": 1 },
+                "reason": { "type": "string", "minLength": 1 }
+              }
+            }
+          }
+        }
+      }
+    },
+    "version_bump": {
+      "description": "How the version of the project is raised; {version} is X.Y.Z, {path} the path matched by each.",
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "description": "A command.",
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["run"],
+            "properties": {
+              "run": { "type": "string", "minLength": 1 },
+              "cwd": { "type": "string", "minLength": 1 }
+            }
+          },
+          {
+            "description": "A file edited by hand, then a command that updates its lock.",
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["file", "key"],
+            "properties": {
+              "file": { "type": "string", "minLength": 1 },
+              "key": { "description": "Dotted path of the version in the file.", "type": "string", "minLength": 1 },
+              "then": { "type": "string", "minLength": 1 }
+            }
+          },
+          {
+            "description": "A command run for each path matched by a glob pattern.",
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["each", "run"],
+            "properties": {
+              "each": { "type": "string", "minLength": 1 },
+              "run": { "type": "string", "minLength": 1 }
+            }
+          }
+        ]
+      }
+    },
+    "services": {
+      "description": "Command that starts the services the checks need; empty: none.",
+      "type": "string"
+    },
+    "checks": {
+      "description": "Commands run before anything is pushed; only exit code 0 passes.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/command" }
+    },
+    "docs": {
+      "description": "Sections of the documentation kept up to date, as file#section; empty: none.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["held_back", "advisories", "workarounds", "upstream_drafts"],
+      "properties": {
+        "held_back": { "type": "string" },
+        "advisories": { "type": "string" },
+        "workarounds": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "upstream_drafts": { "description": "Folder of the ticket drafts reproducing the bugs worked around.", "type": "string" }
+      }
+    },
+    "ci": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["skip_push", "artifacts"],
+      "properties": {
+        "skip_push": { "description": "[skip ci] in the preparation commit: only the release runs the CI.", "type": "boolean" },
+        "artifacts": {
+          "description": "Files the CI must attach to the release; {tag} is vX.Y.Z.",
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "language": {
+      "description": "Language code, such as en or fr.",
+      "type": "string",
+      "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]+)*$"
+    },
+    "command": {
+      "description": "A command, run from the root of the project, or from cwd.",
+      "oneOf": [
+        { "type": "string", "minLength": 1 },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["run"],
+          "properties": {
+            "run": { "type": "string", "minLength": 1 },
+            "cwd": { "description": "Folder to run the command from, relative to the root of the project.", "type": "string", "minLength": 1 }
+          }
+        }
+      ]
+    }
+  }
+}

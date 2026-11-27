@@ -34,6 +34,8 @@ Commit it with the project. `setup` also reads `.claude/github-release.yaml`, th
 
 The commands of the settings (`checks`) are run as they are by `handle`: they are code of the project, to review like a script before committing them.
 
+Its format is described by the JSON Schema [`schemas/github-tickets.schema.json`](schemas/github-tickets.schema.json), which the file points to on its first line, for the editors.
+
 ## Requirements
 
 - [GitHub CLI](https://cli.github.com/) (`gh`), authenticated with the `repo` scope.
