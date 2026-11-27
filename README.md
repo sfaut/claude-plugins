@@ -40,6 +40,10 @@ claude plugin marketplace add sfaut/claude-plugins --scope project
 claude plugin install github-tickets@sfaut-plugins --scope project
 ```
 
+## Versions
+
+Each plugin has its own version, in the `version` of its `.claude-plugin/plugin.json`. Claude Code only gives a new version to its users when that number changes: any change to a plugin raises it, and is described in [`CHANGELOG.md`](CHANGELOG.md). Each version is tagged `<plugin>--vX.Y.Z` (`claude plugin tag plugins/<plugin> --push`). The CI validates the marketplace and each plugin on every push.
+
 ## License
 
 MIT, see `LICENSE`.
