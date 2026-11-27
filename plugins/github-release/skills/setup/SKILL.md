@@ -22,12 +22,12 @@ This skill writes no other file. It reads, without changing them: `.claude/githu
    - repository and main branch: `gh repo view --json nameWithOwner,defaultBranchRef`; project name: the repository name, capitalised, or the one the `README.md` uses;
    - changelog: an existing `CHANGELOG.md` (root or `docs/`) and the language of its entries; else the language of the project's `CLAUDE.md`;
    - ecosystems: `Cargo.toml` (cargo), `package.json` (npm, in each folder holding one), `composer.json` (composer), `pyproject.toml`…, with their usual commands (`cargo update --verbose` / `cargo update`, `npm outdated` / `npm install` / `npm audit`, `composer outdated` / `composer update` / `composer audit`); dependencies pinned to an exact version (`=0.64.0`, `"1.2.3"`), with the reason given by a comment or the documentation;
-   - version bump: the files carrying the version of the project (`[workspace.package]` or `[package]` of `Cargo.toml`, `package.json`, `composer.json` has none), with the lock files that follow, and any separate workspace that uses the project by path (for example `bench/*/Cargo.toml`, each with its own `Cargo.lock`);
+   - version bump: the files carrying the version of the project (`[workspace.package]` or `[package]` of `Cargo.toml`, `package.json`, `composer.json` has none), with the lock files that follow, and any separate workspace that uses the project by path (for example `examples/*/Cargo.toml`, each with its own `Cargo.lock`);
    - services: `compose.yaml` or `docker-compose.yaml` → `docker compose up --detach --wait`;
    - checks: the `checks` of `.claude/github-tickets.yaml` when present, completed with the tests that need the services and the build; else those of the project's `CLAUDE.md`;
    - documentation: sections of the developer guide titled like "Held-back dependencies", "Known advisories", "Workarounds", and a folder of upstream ticket drafts (`docs/upstream/`…);
    - CI: the workflow triggered by `release`, and the names of the files it attaches to the release (from its upload step, and from the assets of the last release).
-3. **Questions**: ask them all at once, numbered, closed (yes / no, or lettered choices (a), (b)…), each with its detected default. Example: "5. Executables expected on the release: `prisme-{tag}-windows-x86_64.exe`, `prisme-{tag}-linux-x86_64`, `prisme-{tag}-macos-universal`. Keep them?"
+3. **Questions**: ask them all at once, numbered, closed (yes / no, or lettered choices (a), (b)…), each with its detected default. Example: "5. Executables expected on the release: `app-{tag}-windows-x86_64.exe`, `app-{tag}-linux-x86_64`. Keep them?"
 4. **Write** the file with the answers, in the format below, keys in this order, each with its comment.
 5. Tell the maintainer the file written and that it is to be committed with the project.
 
@@ -51,14 +51,14 @@ dependencies:                       # one entry per ecosystem and folder
     audit: ""                       # empty: no audit for this ecosystem
     manifests: [Cargo.toml]         # constraints to raise, major versions included
     pinned:                         # exact versions kept while their reason holds
-      - { name: sqlparser, reason: "..." }
+      - { name: some-crate, reason: "..." }
 version_bump:                       # how the version of the project is raised
   - run: "npm version {version} --no-git-tag-version"
     cwd: web
   - file: Cargo.toml                # file edited by hand, then its lock updated
     key: workspace.package.version
     then: cargo update --workspace
-  - each: "bench/*/Cargo.toml"      # separate workspaces using the project by path
+  - each: "examples/*/Cargo.toml"      # separate workspaces using the project by path
     run: "cargo update --workspace --manifest-path {path}"
 services: docker compose up --detach --wait   # empty: none
 checks:                             # all must exit with code 0 before anything is pushed
