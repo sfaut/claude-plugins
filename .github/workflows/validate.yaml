@@ -1,0 +1,25 @@
+# Validates the marketplace and each plugin with the validator of Claude Code,
+# in strict mode (a warning fails), on each push and pull request.
+name: Validate
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  validate:
+    name: Validate the plugins
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm install --global @anthropic-ai/claude-code
+      - name: Validate the marketplace
+        run: claude plugin validate . --strict
+      - name: Validate each plugin
+        run: |
+          for plugin in plugins/*/; do
+            claude plugin validate "$plugin" --strict
+          done
